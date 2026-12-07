@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Built with Claude Code — three native Apple apps in sixteen days</title>
+<meta name="description" content="Hoyvin, gitNotes and tapMsg: a web browser for iPhone and Mac, an Obsidian-style notes app synced through git, and an AI reply assistant, built with Claude Code.">
+<meta property="og:title" content="Built with Claude Code — three native Apple apps in sixteen days">
+<meta property="og:description" content="A browser for iPhone and Mac, a git-synced notes app, and an AI reply assistant: 38,000 lines of Swift and 262 automated tests.">
+<meta property="og:image" content="images/gitnotes-ipad.jpg">
+<style>
+  :root {
+    --ink: #16161d;
+    --muted: #5d5d6b;
+    --faint: #8a8a99;
+    --line: #e7e7ee;
+    --paper: #ffffff;
+    --wash: #f6f6f9;
+    --hoyvin: #2fa84f;
+    --hoyvin-soft: #e9f7ed;
+    --notes: #7c5cf0;
+    --notes-soft: #f0ecfe;
+    --tap: #d1488f;
+    --tap-soft: #fcebf4;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  h1, h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; letter-spacing: -0.02em; line-height: 1.12; margin: 0; }
+  p { margin: 0 0 1em; }
+
+  /* Hero */
+  .hero {
+    padding: 88px 0 72px;
+    background:
+      radial-gradient(900px 420px at 12% -10%, #e9f7ed 0%, transparent 60%),
+      radial-gradient(800px 420px at 92% 0%, #f0ecfe 0%, transparent 60%),
+      radial-gradient(700px 380px at 60% 110%, #fcebf4 0%, transparent 60%);
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(40px, 6.4vw, 72px); font-weight: 800; max-width: 15ch; }
+  .hero h1 .grad {
+    background: linear-gradient(90deg, var(--hoyvin), var(--notes) 55%, var(--tap));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero .lede { font-size: 21px; color: var(--muted); max-width: 52ch; margin: 24px 0 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 52px; }
+  .stat { background: rgba(255,255,255,0.75); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; backdrop-filter: blur(8px); }
+  .stat b { display: block; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 15px; }
+  .applist { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 15px; font-weight: 600; text-decoration: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* App sections */
+  section.app { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .app-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; }
+  .app-grid.flip > .copy { order: 2; }
+  .app-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+  .icon { width: 60px; height: 60px; border-radius: 15px; display: grid; place-items: center; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.12); flex: none; }
+  .icon svg { width: 32px; height: 32px; }
+  .platform { font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+  .app h2 { font-size: clamp(34px, 4.4vw, 48px); font-weight: 800; }
+  .tagline { font-size: 22px; color: var(--muted); margin: 14px 0 26px; max-width: 34ch; line-height: 1.4; }
+  ul.points { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 12px; }
+  ul.points li { position: relative; padding-left: 30px; }
+  ul.points li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 16px; height: 16px; border-radius: 5px; background: var(--accent-soft); box-shadow: inset 0 0 0 5px var(--accent); }
+  ul.points b { font-weight: 650; }
+  .tech { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tech span { font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-ink); }
+  .hoyvin { --accent: var(--hoyvin); --accent-soft: var(--hoyvin-soft); --accent-ink: #1d6e33; }
+  .notes  { --accent: var(--notes);  --accent-soft: var(--notes-soft);  --accent-ink: #4f33b8; }
+  .tap    { --accent: var(--tap);    --accent-soft: var(--tap-soft);    --accent-ink: #9c2462; }
+
+  /* Device frames */
+  .shots { display: flex; justify-content: center; align-items: flex-end; gap: 22px; }
+  .phone {
+    width: 250px; flex: none; border-radius: 42px; padding: 10px; background: #0e0e12;
+    box-shadow: 0 30px 60px rgba(20,20,40,0.22), inset 0 0 0 2px #2b2b33;
+  }
+  .phone img { display: block; width: 100%; aspect-ratio: 700 / 1300; object-fit: cover; object-position: top; border-radius: 33px; background: #fff; }
+  .phone.small { width: 210px; }
+  .phone.tilt-l { transform: rotate(-3deg) translateY(10px); }
+  .phone.tilt-r { transform: rotate(3deg) translateY(10px); }
+  .tablet {
+    width: 100%; max-width: 560px; border-radius: 30px; padding: 12px; background: #0e0e12;
+    box-shadow: 0 30px 60px rgba(20,20,40,0.22), inset 0 0 0 2px #2b2b33;
+  }
+  .tablet img { display: block; width: 100%; border-radius: 20px; }
+  .caption { text-align: center; color: var(--faint); font-size: 14px; margin-top: 18px; }
+
+  /* Mac illustration */
+  .mac {
+    margin-top: 56px; border-radius: 14px; overflow: hidden; background: #dfe5ee;
+    box-shadow: 0 30px 60px rgba(20,20,40,0.18), 0 0 0 1px rgba(0,0,0,0.06);
+    font-size: 13px;
+  }
+  .mac .bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px 0; }
+  .mac .lights { display: flex; gap: 7px; margin-right: 10px; }
+  .mac .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .mac .tab { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px 10px 0 0; color: #4b5563; max-width: 190px; white-space: nowrap; overflow: hidden; }
+  .mac .tab.active { background: #fff; color: var(--ink); font-weight: 600; }
+  .mac .fav { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .mac .card { background: #fff; margin: 0 8px 8px; border-radius: 0 12px 12px 12px; }
+  .mac .toolbar { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid #eef0f4; color: #6b7280; }
+  .mac .crumb { flex: 1; color: #6b7280; }
+  .mac .crumb b { color: var(--ink); font-weight: 600; }
+  .mac .body { display: grid; grid-template-columns: 1fr 260px; min-height: 270px; }
+  .mac .page { padding: 26px 34px; }
+  .mac .page h4 { font: 700 26px/1.2 Georgia, serif; margin: 0 0 14px; }
+  .mac .ln { height: 9px; border-radius: 5px; background: #eceef3; margin: 0 0 11px; }
+  .mac .assist { border-left: 1px solid #eef0f4; padding: 18px; background: #fafbfc; }
+  .mac .assist .t { font-weight: 700; margin-bottom: 10px; }
+  .mac .bubble { background: #fff; border: 1px solid #eef0f4; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; color: #374151; line-height: 1.45; }
+  .mac .bubble.me { background: var(--hoyvin-soft); border-color: transparent; }
+  .mac-note { text-align: center; color: var(--faint); font-size: 14px; margin-top: 14px; }
+  .mac-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; }
+  .mini { background: var(--wash); border-radius: 16px; padding: 18px 20px; }
+  .mini b { display: block; margin-bottom: 4px; }
+  .mini span { color: var(--muted); font-size: 15px; }
+
+  /* Capabilities */
+  .band { padding: 96px 0; background: var(--wash); border-bottom: 1px solid var(--line); }
+  .band h2 { font-size: clamp(32px, 4vw, 44px); font-weight: 800; max-width: 22ch; }
+  .band .sub { color: var(--muted); font-size: 19px; max-width: 60ch; margin: 16px 0 44px; }
+  .caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .cap { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 24px 20px; }
+  .cap h3 { font-size: 19px; margin-bottom: 8px; }
+  .cap p { color: var(--muted); font-size: 15.5px; margin: 0; }
+
+  /* Process */
+  .process { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .process h2 { font-size: clamp(32px, 4vw, 44px); font-weight: 800; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; counter-reset: step; }
+  .step { border-top: 3px solid var(--ink); padding-top: 16px; }
+  .step::before { counter-increment: step; content: "0" counter(step); font-weight: 800; color: var(--faint); font-size: 14px; letter-spacing: 0.06em; }
+  .step h3 { font-size: 20px; margin: 6px 0 8px; }
+  .step p { color: var(--muted); font-size: 15.5px; margin: 0; }
+  .quote { margin-top: 56px; padding: 30px 34px; border-radius: var(--radius); background: linear-gradient(135deg, var(--hoyvin-soft), var(--notes-soft) 55%, var(--tap-soft)); font-size: 20px; line-height: 1.5; }
+  .quote small { display: block; margin-top: 10px; color: var(--muted); font-size: 15px; }
+
+  /* Timeline */
+  .timeline { padding: 96px 0; }
+  .timeline h2 { font-size: clamp(32px, 4vw, 44px); font-weight: 800; margin-bottom: 36px; }
+  .tl { display: grid; gap: 0; border-left: 2px solid var(--line); margin-left: 8px; }
+  .tl div { position: relative; padding: 0 0 26px 28px; }
+  .tl div::before { content: ""; position: absolute; left: -8px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--c, var(--ink)); }
+  .tl time { font-weight: 700; font-size: 14px; color: var(--faint); letter-spacing: 0.04em; text-transform: uppercase; }
+  .tl p { margin: 2px 0 0; }
+
+  footer { padding: 48px 0 64px; color: var(--faint); font-size: 14px; border-top: 1px solid var(--line); }
+  footer p { margin: 0 0 6px; }
+
+  @media (max-width: 900px) {
+    .app-grid, .app-grid.flip { grid-template-columns: 1fr; gap: 44px; }
+    .app-grid.flip > .copy { order: 0; }
+    .caps, .mac-points { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .mac .body { grid-template-columns: 1fr; }
+    .mac .assist { display: none; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 20px; }
+    .hero { padding: 60px 0 52px; }
+    section.app, .band, .process, .timeline { padding: 68px 0; }
+    .caps, .mac-points, .steps { grid-template-columns: 1fr; }
+    .phone { width: 46%; border-radius: 30px; padding: 7px; }
+    .phone img { border-radius: 24px; }
+    .phone.small { width: 40%; }
+    .shots { gap: 12px; }
+    .mac .tab:not(.active) { display: none; }
+  }
+  @media print {
+    body { font-size: 12pt; }
+    .hero { padding: 40px 0; }
+    section.app, .band, .process { break-before: page; padding: 40px 0; }
+    .phone, .tablet, .mac, .quote, .stat { box-shadow: none !important; }
+    .phone.tilt-l, .phone.tilt-r { transform: none; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Built with Claude Code · Nov 22 – Dec 7, 2026</div>
+    <h1>Three native Apple apps in <span class="grad">sixteen days</span>.</h1>
+    <p class="lede">A web browser for iPhone and Mac, an Obsidian-style notes app that syncs through git, and an AI assistant that writes your text replies. One person decided what to build and tested it on real devices. Claude Code wrote the code and the tests.</p>
+    <div class="stats">
+      <div class="stat"><b>38,000</b><span>lines of Swift</span></div>
+      <div class="stat"><b>262</b><span>automated tests</span></div>
+      <div class="stat"><b>4</b><span>apps on iPhone, iPad and Mac</span></div>
+      <div class="stat"><b>5</b><span>extensions: widgets, share sheets, keyboard</span></div>
+    </div>
+    <div class="applist">
+      <a class="chip" href="#hoyvin"><span class="dot" style="background:var(--hoyvin)"></span>Hoyvin</a>
+      <a class="chip" href="#gitnotes"><span class="dot" style="background:var(--notes)"></span>gitNotes</a>
+      <a class="chip" href="#tapmsg"><span class="dot" style="background:var(--tap)"></span>tapMsg</a>
+      <a class="chip" href="#capabilities">What it shows</a>
+    </div>
+  </div>
+</header>
+
+<!-- Hoyvin -->
+<section class="app hoyvin" id="hoyvin">
+  <div class="wrap">
+    <div class="app-grid">
+      <div class="copy">
+        <div class="app-head">
+          <div class="icon" style="background:linear-gradient(135deg,#43c463,#23893d)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+          </div>
+          <div class="platform">iPhone · Mac</div>
+        </div>
+        <h2>Hoyvin</h2>
+        <p class="tagline">A private web browser you can use with one thumb. It combines the best ideas from two App Store browsers and adds what both were missing.</p>
+        <ul class="points">
+          <li><b>A floating pill instead of toolbars.</b> Back, home, search, tabs and the menu sit in a pill you can drag anywhere, and it hides while you scroll.</li>
+          <li><b>On-device AI.</b> Swipe down with three fingers to summarize a page with Apple Intelligence. Ask questions about a page with the on-device model, Claude or Mistral.</li>
+          <li><b>Blocks ads and trackers</b> with the EasyList and EasyPrivacy filter lists. Reader view, in-page translation and per-site settings are built in.</li>
+          <li><b>Your homepage and your search engines.</b> Add any engine with a <code>%s</code> template, and get live suggestions as you type.</li>
+          <li>Tab groups, pinned tabs, Face ID private tabs, bookmarks, history, downloads, widgets and Siri shortcuts.</li>
+        </ul>
+        <div class="tech"><span>SwiftUI</span><span>WKWebView</span><span>Foundation Models</span><span>Content blocking</span><span>WidgetKit</span><span>App Intents</span></div>
+      </div>
+      <div>
+        <div class="shots">
+          <div class="phone tilt-l"><img src="images/hoyvin-page.jpg" alt="Hoyvin showing a Wikipedia article with the floating control pill on the right edge" loading="lazy"></div>
+          <div class="phone small tilt-r"><img src="images/hoyvin-tabs.jpg" alt="Hoyvin's tab switcher with live page previews and a pinned tab" loading="lazy"></div>
+        </div>
+        <p class="caption">The thumb-reachable pill, and the tab switcher with live page previews.</p>
+      </div>
+    </div>
+
+    <div class="mac" aria-label="Illustration of Hoyvin for Mac">
+      <div class="bar">
+        <div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+        <div class="tab active"><span class="fav" style="background:#111"></span>Hummingbird</div>
+        <div class="tab"><span class="fav" style="background:#f97316"></span>Hacker News</div>
+        <div class="tab"><span class="fav" style="background:#3b82f6"></span>Weather</div>
+        <div class="tab"><span class="fav" style="background:#a855f7"></span>Docs</div>
+      </div>
+      <div class="card">
+        <div class="toolbar"><span>‹ ›</span><span>⟳</span><div class="crumb">en.wikipedia.org / <b>Hummingbird</b></div><span>⌘E</span><span>✦</span></div>
+        <div class="body">
+          <div class="page">
+            <h4>Hummingbird</h4>
+            <div class="ln" style="width:94%"></div><div class="ln" style="width:88%"></div><div class="ln" style="width:91%"></div><div class="ln" style="width:62%"></div>
+            <div class="ln" style="width:0;height:6px"></div>
+            <div class="ln" style="width:90%"></div><div class="ln" style="width:84%"></div><div class="ln" style="width:70%"></div>
+          </div>
+          <div class="assist">
+            <div class="t">✦ Assistant</div>
+            <div class="bubble me">How fast do their wings beat?</div>
+            <div class="bubble">Most species beat their wings about 50 times a second while hovering. The smallest go faster.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="mac-note">Hoyvin for Mac, drawn as an illustration: tabs on a soft blue-gray frame, a breadcrumb address bar and the AI assistant panel.</p>
+    <div class="mac-points">
+      <div class="mini"><b>Keyboard first</b><span>A command palette (⌘E), split view, tab groups and shortcuts you can remap.</span></div>
+      <div class="mini"><b>Web extensions</b><span>Runs Manifest V3 extensions, with an in-app store that searches Firefox Add-ons and installs from the Chrome Web Store.</span></div>
+      <div class="mini"><b>Picture in picture</b><span>A playing video pops out into a floating panel when you switch tabs.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- gitNotes -->
+<section class="app notes" id="gitnotes">
+  <div class="wrap">
+    <div class="app-grid flip">
+      <div class="copy">
+        <div class="app-head">
+          <div class="icon" style="background:linear-gradient(135deg,#9a7bff,#5b3fd6)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="9.5" cy="16.5" r="1.3"/><circle cx="14.5" cy="13" r="1.3"/><path d="M9.5 15.2V11M13.4 13.4l-3 2"/></svg>
+          </div>
+          <div class="platform">iPhone · iPad</div>
+        </div>
+        <h2>gitNotes</h2>
+        <p class="tagline">An Obsidian-style notes app. Your notes are plain Markdown files in a GitHub or Gitea repository, synced both ways.</p>
+        <ul class="points">
+          <li><b>Opens Obsidian vaults as they are.</b> Wiki links, backlinks, embeds, daily notes, templates, tags, tasks and a graph view, all saved in Obsidian's own file formats.</li>
+          <li><b>Canvas and Bases.</b> Edit Obsidian's infinite canvases and database views, including tables, cards, a kanban board, a map and formulas.</li>
+          <li><b>Sync without git on the phone.</b> It uses the server's REST API and makes one commit per sync. Edits from two devices are merged line by line, and true conflicts keep both versions.</li>
+          <li><b>Widgets on the Home Screen and Lock Screen.</b> Pick a vault and a folder for each one, and stack them. There's also a Share-sheet extension, the camera, photo import and a Face ID lock.</li>
+          <li><b>Made for iPad too:</b> a sidebar layout and a full set of keyboard shortcuts.</li>
+        </ul>
+        <div class="tech"><span>SwiftUI</span><span>GitHub &amp; Gitea REST</span><span>Three-way merge</span><span>WidgetKit</span><span>Share extension</span><span>MapKit</span></div>
+      </div>
+      <div>
+        <div class="tablet"><img src="images/gitnotes-ipad.jpg" alt="gitNotes on iPad with the sidebar and a Markdown note" loading="lazy"></div>
+        <div class="shots" style="margin-top:28px">
+          <div class="phone small"><img src="images/widgets-folder.jpg" alt="gitNotes Home Screen widgets in small and medium sizes" loading="lazy"></div>
+          <div class="phone small"><img src="images/widgets-more.jpg" alt="More gitNotes widgets, including Lock Screen sizes" loading="lazy"></div>
+        </div>
+        <p class="caption">The iPad sidebar, and widgets in every size, including the locked state.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- tapMsg -->
+<section class="app tap" id="tapmsg">
+  <div class="wrap">
+    <div class="app-grid">
+      <div class="copy">
+        <div class="app-head">
+          <div class="icon" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3.5-3H12"/></svg>
+          </div>
+          <div class="platform">iPhone</div>
+        </div>
+        <h2>tapMsg</h2>
+        <p class="tagline">Press the Action Button in any chat, and the replies are ready on your keyboard.</p>
+        <ul class="points">
+          <li><b>Reads the chat on your phone.</b> A shortcut takes a screenshot, Vision reads the text on the device, and tapMsg works out who said what.</li>
+          <li><b>Replies in five tones,</b> from casual to a polite no. Pick one from the tapMsg keyboard and it's typed straight into the message box.</li>
+          <li><b>Rewrite anything</b> with 14 styles (Fix, Polite, Shorter, Translate…) or your own @commands, from the app, the Share sheet or Shortcuts.</li>
+          <li><b>Private by default.</b> It runs Apple Intelligence on the device, and falls back to Mistral only if you add your own API key.</li>
+        </ul>
+        <div class="tech"><span>Vision OCR</span><span>Foundation Models</span><span>Custom keyboard</span><span>App Intents</span><span>Share extension</span><span>Keychain sharing</span></div>
+      </div>
+      <div>
+        <div class="shots">
+          <div class="phone tilt-l"><img src="images/tapmsg-replies.jpg" alt="tapMsg suggesting five replies to a dinner invitation" loading="lazy"></div>
+          <div class="phone small tilt-r"><img src="images/tapmsg-keyboard.jpg" alt="The tapMsg keyboard showing the suggested replies above the keys" loading="lazy"></div>
+        </div>
+        <p class="caption">Five suggested replies, and the keyboard that types them for you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Capabilities -->
+<section class="band" id="capabilities">
+  <div class="wrap">
+    <h2>What these apps show</h2>
+    <p class="sub">These are real apps that run every day on an iPhone, an iPad and a Mac. Building them meant working across a lot of Apple's platform.</p>
+    <div class="caps">
+      <div class="cap"><h3>Native, modern Swift</h3><p>SwiftUI throughout, Swift concurrency, and layouts for iPhone, iPad and Mac. The iPhone screens put the controls within reach of your thumb.</p></div>
+      <div class="cap"><h3>AI where it helps</h3><p>Apple's on-device model for summaries, replies and rewrites. Claude and Mistral take over when the on-device model isn't available, using your own key stored in the Keychain.</p></div>
+      <div class="cap"><h3>Extensions everywhere</h3><p>Home Screen and Lock Screen widgets, share sheets, a custom keyboard, and Siri and Shortcuts actions, all sharing data with their app.</p></div>
+      <div class="cap"><h3>Sync and file formats</h3><p>A git sync engine over REST with three-way merging. It reads and writes Obsidian's Markdown, Canvas and Bases files without breaking them.</p></div>
+      <div class="cap"><h3>Working within limits</h3><p>A free developer account has no App Groups. The apps share data through a keychain group instead, so the widgets and extensions still work.</p></div>
+      <div class="cap"><h3>Tested, not just written</h3><p>262 unit and UI tests run against fake servers, stand-in cameras, demo AI engines and screenshots of chat apps drawn for the tests. Then everything gets used on real devices.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Process -->
+<section class="process">
+  <div class="wrap">
+    <h2>How the work gets done</h2>
+    <div class="steps">
+      <div class="step"><h3>Describe it</h3><p>A short request in plain words, such as “widgets in every size that I can stack”. Often it's sent from a phone.</p></div>
+      <div class="step"><h3>Build and test</h3><p>Claude Code writes the feature and its tests, then runs the app in the Simulator and screenshots every screen.</p></div>
+      <div class="step"><h3>Try it on a phone</h3><p>The build is installed on the iPhone and iPad over a cable and used for real.</p></div>
+      <div class="step"><h3>Refine it</h3><p>What feels wrong in daily use becomes the next change, usually the same day.</p></div>
+    </div>
+    <div class="quote">On the phone, picking a tapMsg reply only copied it, so it still had to be pasted. That evening, tapMsg got its own keyboard that types the chosen reply into the chat, and it was back on the phone the same day.<small>One round of feedback and a fix, December 6</small></div>
+  </div>
+</section>
+
+<!-- Timeline -->
+<section class="timeline">
+  <div class="wrap">
+    <h2>Sixteen days</h2>
+    <div class="tl">
+      <div style="--c:var(--hoyvin)"><time>Nov 22</time><p><b>Hoyvin for iPhone</b>: from an empty project to a working browser on the phone in one day, with summaries, ad blocking, reader view and private tabs.</p></div>
+      <div style="--c:var(--hoyvin)"><time>Nov 23 – 28</time><p><b>Hoyvin for Mac</b>: a native desktop version with split view, web extensions, picture in picture and the AI assistant.</p></div>
+      <div style="--c:var(--hoyvin)"><time>Nov 28 – Dec 1</time><p>The iPhone app catches up with the Mac: page tools, translation, the assistant, a command palette and tests.</p></div>
+      <div style="--c:var(--tap)"><time>Dec 1 – 6</time><p><b>tapMsg</b>: smart replies, rewriting, the share sheet and a keyboard that types the chosen reply for you.</p></div>
+      <div style="--c:var(--notes)"><time>Dec 5 – 7</time><p><b>gitNotes</b>: Obsidian-compatible notes with git sync, Canvas, Bases, an iPad layout, the camera, a share sheet and widgets.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Hoyvin, gitNotes and tapMsg are personal apps, built with <a href="https://claude.com/claude-code">Claude Code</a>. They're installed straight onto personal devices and aren't on the App Store.</p>
+    <p>Screenshots are from the apps running in the iOS Simulator with sample data. The Mac window above is an illustration.</p>
+  </div>
+</footer>
+
+</body>
+</html>
