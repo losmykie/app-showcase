@@ -1,14 +1,40 @@
-<sub>BUILT WITH CLAUDE CODE · NOV 22 – DEC 7, 2026</sub>
+<sub>BUILT WITH CLAUDE CODE · NOV 22 – DEC 10, 2026</sub>
 
-# Three native Apple apps in sixteen days
+# Four native Apple apps in nineteen days
 
-A web browser for iPhone and Mac, an Obsidian-style notes app that syncs through git, and an AI assistant that writes your text replies. One person decided what to build and tested it on real devices. [Claude Code](https://claude.com/claude-code) wrote the code and the tests.
+A T9 keyboard with predictive text, a web browser for iPhone and Mac, an Obsidian-style notes app that syncs through git, and an AI assistant that writes your text replies. One person decided what to build and tested it on real devices. [Claude Code](https://claude.com/claude-code) wrote the code and the tests.
 
-| **38,000** | **262** | **4** | **5** |
+| **41,000** | **297** | **5** | **6** |
 |:---:|:---:|:---:|:---:|
-| lines of Swift | automated tests | apps on iPhone, iPad and Mac | extensions: widgets, share sheets, keyboard |
+| lines of Swift | automated tests | apps on iPhone, iPad and Mac | extensions: widgets, share sheets, keyboards |
 
-**Jump to:** [Hoyvin](#hoyvin) · [gitNotes](#gitnotes) · [tapMsg](#tapmsg) · [What these apps show](#what-these-apps-show) · [How the work gets done](#how-the-work-gets-done) · [Sixteen days](#sixteen-days)
+**Jump to:** [NineKeys](#ninekeys) · [Hoyvin](#hoyvin) · [gitNotes](#gitnotes) · [tapMsg](#tapmsg) · [What these apps show](#what-these-apps-show) · [How the work gets done](#how-the-work-gets-done) · [Nineteen days](#nineteen-days)
+
+---
+
+## NineKeys
+
+**iPhone**
+
+*A T9 keyboard for the iPhone: nine big number keys, and predictions good enough that you press each key once per letter.*
+
+<p align="center">
+  <img src="images/ninekeys-typing.jpg" width="220" alt="NineKeys typing Are you free for dinner tonight, with tonight predicted from one press per letter">
+  &nbsp;
+  <img src="images/ninekeys-popup.jpg" width="220" alt="Holding the 1 key opens a row of punctuation with the question mark highlighted">
+  &nbsp;
+  <img src="images/ninekeys-onehanded.jpg" width="220" alt="NineKeys in dark mode with the keys moved towards the right thumb">
+  <br>
+  <sub>A whole sentence at one press per letter, the hold-and-slide popup, and one-handed mode in dark mode.</sub>
+</p>
+
+- **One press per letter.** Type 2-7-3 and get "are". A 46,700-word dictionary and 139,000 word pairs pick the likeliest word for those keys and the words before them, and ⇆ steps to the next one.
+- **Predicts what comes next.** It suggests the next word, finishes long words early and learns the words and names you use. Hold a suggestion to stop it coming back.
+- **Hold and slide.** Hold any number key for a popup with the number and its letters, or punctuation on 1. Slide to one and let go. A letter picked this way stays put while you finish the word.
+- **Looks like Apple's keyboard,** in light and dark mode, with one-handed modes for the left or right thumb.
+- Multi-tap spelling for new words, a number mode, smart punctuation and automatic capitals. It works in every app, and nothing you type leaves the phone.
+
+`UIKit` `SwiftUI` `Custom keyboard` `Word-pair prediction` `Swift Testing` `Keychain sharing`
 
 ---
 
@@ -99,8 +125,8 @@ These are real apps that run every day on an iPhone, an iPad and a Mac. Building
 | | |
 |---|---|
 | **Native, modern Swift**<br>SwiftUI throughout, Swift concurrency, and layouts for iPhone, iPad and Mac. The iPhone screens put the controls within reach of your thumb. | **AI where it helps**<br>Apple's on-device model for summaries, replies and rewrites. Claude and Mistral take over when the on-device model isn't available, using your own key stored in the Keychain. |
-| **Extensions everywhere**<br>Home Screen and Lock Screen widgets, share sheets, a custom keyboard, and Siri and Shortcuts actions, all sharing data with their app. | **Sync and file formats**<br>A git sync engine over REST with three-way merging. It reads and writes Obsidian's Markdown, Canvas and Bases files without breaking them. |
-| **Working within limits**<br>A free developer account has no App Groups. The apps share data through a keychain group instead, so the widgets and extensions still work. | **Tested, not just written**<br>262 unit and UI tests run against fake servers, stand-in cameras, demo AI engines and screenshots of chat apps drawn for the tests. Then everything gets used on real devices. |
+| **Extensions everywhere**<br>Home Screen and Lock Screen widgets, share sheets, two custom keyboards, and Siri and Shortcuts actions, all sharing data with their app. | **Sync and file formats**<br>A git sync engine over REST with three-way merging. It reads and writes Obsidian's Markdown, Canvas and Bases files without breaking them. |
+| **Working within limits**<br>A free developer account has no App Groups. The apps share data through a keychain group instead, so the widgets, keyboards and extensions still work. | **Tested, not just written**<br>297 unit and UI tests run against fake servers, stand-in cameras, demo AI engines and screenshots of chat apps drawn for the tests. Then everything gets used on real devices. |
 
 ---
 
@@ -117,7 +143,7 @@ These are real apps that run every day on an iPhone, an iPad and a Mac. Building
 
 ---
 
-## Sixteen days
+## Nineteen days
 
 | When | What |
 |---|---|
@@ -126,7 +152,8 @@ These are real apps that run every day on an iPhone, an iPad and a Mac. Building
 | **Nov 28 – Dec 1** | The iPhone app catches up with the Mac: page tools, translation, the assistant, a command palette and tests. |
 | **Dec 1 – 6** | **tapMsg**: smart replies, rewriting, the share sheet and a keyboard that types the chosen reply for you. |
 | **Dec 5 – 7** | **gitNotes**: Obsidian-compatible notes with git sync, Canvas, Bases, an iPad layout, the camera, a share sheet and widgets. |
+| **Dec 10** | **NineKeys**: a T9 keyboard with next-word prediction, an Apple-style look, one-handed modes and a hold-and-slide popup, on the phone the same day. |
 
 ---
 
-<sub>Hoyvin, gitNotes and tapMsg are personal apps, built with [Claude Code](https://claude.com/claude-code). They're installed straight onto personal devices and aren't on the App Store. Screenshots are from the apps running in the iOS Simulator with sample data.</sub>
+<sub>NineKeys, Hoyvin, gitNotes and tapMsg are personal apps, built with [Claude Code](https://claude.com/claude-code). They're installed straight onto personal devices and aren't on the App Store. Screenshots are from the apps running in the iOS Simulator with sample data. NineKeys' dictionary is built from the FrequencyWords English list and Peter Norvig's word-pair counts.</sub>
